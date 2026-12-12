@@ -7,7 +7,7 @@ import type {
   Usuario,
   Territorio,
   RegistroRetirada,
-  
+
 } from "./services/api";
 import {
   UserPlus,
@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 
 export default function App() {
-  
+
   const [autenticado, setAutenticado] = useState<boolean>(false);
 
   const handleSair = () => {
