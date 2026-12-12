@@ -2,8 +2,13 @@ import { Login } from "./Login";
 import { useState, useEffect } from "react";
 import type { SyntheticEvent } from "react";
 import { AxiosError } from "axios";
-import { api } from "./services/api";
-import type { Usuario, Territorio, RegistroRetirada } from "./services/api";
+import { api, limparAutenticacao } from "./services/api";
+import type {
+  Usuario,
+  Territorio,
+  RegistroRetirada,
+
+} from "./services/api";
 import {
   UserPlus,
   MapPin,
@@ -21,12 +26,11 @@ import {
 } from "lucide-react";
 
 export default function App() {
-  const [autenticado, setAutenticado] = useState<boolean>(
-    () => localStorage.getItem("saas_acesso_liberado") === "true",
-  );
+
+  const [autenticado, setAutenticado] = useState<boolean>(false);
 
   const handleSair = () => {
-    localStorage.removeItem("saas_acesso_liberado");
+    limparAutenticacao();
     setAutenticado(false);
   };
 

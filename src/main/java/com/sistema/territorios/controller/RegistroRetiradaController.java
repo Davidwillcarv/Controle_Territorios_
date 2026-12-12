@@ -16,7 +16,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/retiradas")
-@CrossOrigin(origins = "*")
+
 public class RegistroRetiradaController {
 
     private final RegistroRetiradaRepository retiradaRepository;

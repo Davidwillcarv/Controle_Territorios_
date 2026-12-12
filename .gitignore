@@ -3,6 +3,8 @@
 *.class
 
 # Configurações do IDE
+node_modules/
+dist/
 .idea/
 *.iml
 .classpath
@@ -10,8 +12,12 @@
 .settings/
 *.factorypath
 .vscode/
+.vercel/
 
 # Logs e arquivos temporários
 *.log
 .DS_Store
 .env
+.env*
+!.env.example
+thumbs.db

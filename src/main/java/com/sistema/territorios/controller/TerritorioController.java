@@ -11,7 +11,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/territorios")
-@CrossOrigin(origins = "*")
+
 public class TerritorioController {
 
     @Autowired
