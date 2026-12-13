@@ -1,198 +1,183 @@
+<div align="center">
+
 # Controle de Territórios
 
-Sistema para gerenciar usuários, territórios e registros de retirada, com controle de prazos, renovações e devoluções.
+**Gestão de territórios, retiradas e prazos em uma aplicação full stack.**
+
+[![Release](https://img.shields.io/github/v/release/Davidwillcarv/Controle_Territorios_?label=release)](https://github.com/Davidwillcarv/Controle_Territorios_/releases)
+![Java](https://img.shields.io/badge/Java-17-ED8B00)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.3-6DB33F)
+![React](https://img.shields.io/badge/React-19-61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1)
+
+[Aplicação em produção](https://controle-territorios-snnb.vercel.app) · [Releases](https://github.com/Davidwillcarv/Controle_Territorios_/releases) · [CI / GitHub Actions](https://github.com/Davidwillcarv/Controle_Territorios_/actions)
+
+</div>
 
 ## Visão geral
 
-Este projeto combina um backend em Java com Spring Boot e um frontend em React/Vite. O objetivo do sistema é permitir:
+O Controle de Territórios centraliza a gestão de publicadores, territórios e registros de retirada. Substitui controles manuais por um fluxo digital que permite acompanhar a ocupação dos territórios, identificar prazos próximos e manter o histórico de devoluções.
 
-- cadastrar e listar usuários;
-- cadastrar e listar territórios;
-- registrar a retirada de um território por um usuário;
-- acompanhar prazos de renovação e entrega obrigatória;
-- buscar registros por nome, território e data;
-- renovar ou devolver territórios;
-- visualizar o status de cada retirada de forma prática.
+A aplicação possui interface responsiva em tema escuro, dashboard com indicadores e acesso administrativo autenticado.
 
-## Stack tecnológica
+> A aplicação em produção exige autenticação. O código é público, mas os dados operacionais e as credenciais não são disponibilizados para demonstração.
 
-### Backend
-- Java 17
-- Spring Boot 3.2.3
-- Spring Web
-- Spring Data JPA
-- MySQL Driver
+## Funcionalidades
 
-### Frontend
-- React 19
-- Vite
-- TypeScript
-- Axios
-- Lucide React
+| Módulo | Recursos |
+| --- | --- |
+| Dashboard | Indicadores de ocupação, registros recentes e alertas de prazo |
+| Publicadores | Cadastro, consulta, edição e exclusão |
+| Territórios | Cadastro, identificação e controle de disponibilidade |
+| Retiradas | Registro, filtros, renovação, devolução e correção de datas |
+| Experiência de uso | Layout responsivo, datas DD/MM/AAAA e notificações de operações |
 
-## Estrutura do projeto
+### Regras de negócio
 
-```text
-Controle_Territorio/
-├── src/
-│   └── main/
-│       ├── java/
-│       │   └── com/sistema/territorios/
-│       │       ├── config/
-│       │       ├── controller/
-│       │       ├── model/
-│       │       └── repository/
-│       └── resources/
-│           └── application.properties
-├── frontend-territorios/
-│   ├── src/
-│   ├── package.json
-│   ├── vite.config.ts
-│   └── ...
-├── pom.xml
-├── docker-compose.yml
-├── Dockerfile
-└── README.md
+- Um território ocupado não pode ser atribuído simultaneamente a outro publicador.
+- A previsão de renovação corresponde a quatro meses após a retirada original.
+- A entrega obrigatória corresponde a oito meses após a retirada original.
+- A renovação registra sua data efetiva sem reiniciar os prazos originais.
+- A correção da data original recalcula os prazos; a devolução libera o território.
+
+## Arquitetura
+
+```mermaid
+flowchart TD
+    U[Usuário] --> F[React + TypeScript / Vercel]
+    F -->|HTTPS / proxy API| B[Spring Boot / Render]
+    B -->|Spring Data JPA / JDBC| D[(PostgreSQL / Supabase)]
+    G[GitHub Actions] -. validação de builds .-> F
+    G -. validação de builds .-> B
 ```
 
-## Funcionalidades principais
+| Camada | Tecnologias |
+| --- | --- |
+| Backend | Java 17, Spring Boot 3.2.3, Spring Web, Spring Security, Spring Data JPA, Maven |
+| Frontend | React 19, TypeScript, Vite 8, Axios, Tailwind CSS, Lucide React, Sonner |
+| Persistência | PostgreSQL |
+| Infraestrutura | Docker Compose, GitHub Actions, Render, Vercel, Supabase |
 
-### Usuários
-- cadastro de usuários;
-- listagem;
-- edição;
-- exclusão.
+## Segurança
 
-### Territórios
-- cadastro de territórios;
-- identificação de ocupação;
-- alteração de nome/identificação;
-- exclusão.
+- Autenticação administrativa com Spring Security e BCrypt.
+- Proteção CSRF para operações que alteram dados.
+- Credenciais de autenticação mantidas em memória no frontend.
+- Configuração de CORS e proxy de API.
+- Credenciais do banco e do administrador fornecidas por variáveis de ambiente.
 
-### Retiradas
-- registro de retirada com usuário e território;
-- validação para impedir território em uso;
-- cálculo automático de prazos;
-- atualização de data de retirada;
-- renovação;
-- devolução;
-- busca com filtros.
+Esses mecanismos não substituem uma auditoria de segurança independente.
 
-### Status de alerta
-O modelo `RegistroRetirada` calcula automaticamente o status do registro:
+## Executando localmente
 
-- `DENTRO DO PRAZO`
-- `OPCIONAL: RENOVAR OU ENTREGAR (>= 4 meses)`
-- `ENTREGA IMEDIATA (>= 8 meses)`
-- `ENTREGUE`
-- `DATA DE RETIRADA NÃO DEFINIDA`
+### Pré-requisitos
 
-## Requisitos
-
-Antes de rodar o projeto, certifique-se de ter instalado:
-
-- JDK 17+
-- Maven
-- Node.js 18+
-- MySQL 8+
-
-## Configuração do banco
-
-O projeto usa um banco MySQL local. Configure as variáveis do ambiente ou edite o arquivo `src/main/resources/application.properties` com suas credenciais locais:
-
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/<nome_do_banco>?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
-spring.datasource.username=<usuario>
-spring.datasource.password=<senha>
-spring.jpa.hibernate.ddl-auto=update
-```
-
-Certifique-se de criar o banco antes de iniciar a aplicação:
-
-```sql
-CREATE DATABASE <nome_do_banco>;
-```
-
-> Evite armazenar senhas fixas no repositório. Prefira variáveis de ambiente ou arquivos locais ignorados pelo Git.
-
-## Como executar o backend
-
-Na raiz do projeto:
+JDK 17, Maven, Node.js 22.12+ (ou 24 LTS), npm e Docker com Compose.
 
 ```bash
-mvn clean install
+git clone https://github.com/Davidwillcarv/Controle_Territorios_.git
+cd Controle_Territorios_
+```
+
+### 1. Banco de dados e backend
+
+No PowerShell, na raiz do projeto, configure valores **locais** próprios. O hash deve ser um BCrypt válido correspondente à senha escolhida para o administrador.
+
+```powershell
+$env:POSTGRES_DEV_PASSWORD='SUA_SENHA_LOCAL'
+$env:SPRING_DATASOURCE_URL='jdbc:postgresql://localhost:5433/territorios_dev'
+$env:SPRING_DATASOURCE_USERNAME='territorios_dev'
+$env:SPRING_DATASOURCE_PASSWORD=$env:POSTGRES_DEV_PASSWORD
+$env:APP_ADMIN_USERNAME='admin_local'
+$env:APP_ADMIN_PASSWORD_HASH='SEU_HASH_BCRYPT'
+
+docker compose up -d
+docker compose ps
 mvn spring-boot:run
 ```
 
-A API ficará disponível em:
+O Compose inicia o PostgreSQL 16 na porta local 5433. O backend fica disponível na porta 8080. Use aspas simples no hash BCrypt no PowerShell. Se já existir um volume PostgreSQL, utilize a senha com que foi inicializado.
 
-```text
-http://localhost:8080
-```
+### 2. Frontend
 
-## Como executar o frontend
-
-No diretório do frontend:
+Em outro terminal:
 
 ```bash
 cd frontend-territorios
-npm install
+npm ci
 npm run dev
 ```
 
-O frontend fica em:
+Acesse [http://localhost:5173](http://localhost:5173) e autentique-se com as credenciais locais configuradas.
+
+Nunca utilize credenciais de produção no ambiente de desenvolvimento ou em commits.
+
+## API REST
+
+Principais rotas do backend (o frontend utiliza o proxy de API):
+
+| Método | Rota | Finalidade |
+| --- | --- | --- |
+| GET / POST | /usuarios | Consultar / cadastrar publicadores |
+| PUT / DELETE | /usuarios/{id} | Editar / excluir publicador |
+| GET / POST | /territorios | Consultar / cadastrar territórios |
+| PUT / DELETE | /territorios/{id} | Editar / excluir território |
+| POST | /retiradas | Registrar retirada |
+| GET | /retiradas/busca | Consultar registros com filtros |
+| PUT | /retiradas/{id} | Corrigir registro |
+| PUT | /retiradas/{id}/renovar | Registrar renovação |
+| PUT | /retiradas/{id}/devolver | Registrar devolução |
+
+A criação de retirada recebe `usuarioId`, `territorioId` e, opcionalmente, `dataRetirada`. A edição também aceita `dataRetirada`, `dataRenovacao` e `limparRenovacao`. As datas enviadas à API utilizam o formato ISO `AAAA-MM-DD`.
+
+As operações protegidas exigem autenticação e, quando aplicável, token CSRF.
+
+## Organização do código
 
 ```text
-http://localhost:5173
+.
+├── src/main/java/com/sistema/territorios/
+│   ├── config/          # Configurações
+│   ├── controller/      # Endpoints REST
+│   ├── model/           # Entidades e regras de domínio
+│   └── repository/      # Acesso a dados
+├── src/main/resources/  # Configuração da aplicação
+├── frontend-territorios/
+│   └── src/             # Interface e serviços de API
+├── .github/workflows/   # Integração contínua
+├── docker-compose.yml   # Banco local
+└── pom.xml              # Dependências e build Java
 ```
 
-## Endpoints principais
-
-### Usuários
-- `GET /usuarios`
-- `POST /usuarios`
-- `PUT /usuarios/{id}`
-- `DELETE /usuarios/{id}`
-
-### Territórios
-- `GET /territorios`
-- `POST /territorios`
-- `PUT /territorios/{id}`
-- `DELETE /territorios/{id}`
-
-### Retiradas
-- `POST /retiradas?usuarioId={id}&territorioId={id}&dataRetirada={yyyy-MM-dd}`
-- `GET /retiradas/busca?nome=...&territorioId=...&dataRetirada=...`
-- `PUT /retiradas/{id}/renovar`
-- `PUT /retiradas/{id}/devolver`
-- `PUT /retiradas/{id}?usuarioId={id}&territorioId={id}`
-
-## Docker
-
-O repositório contém um `docker-compose.yml` para subir o ambiente com MySQL, backend e frontend. Porém, a estrutura atual do projeto e os caminhos de build podem exigir ajustes conforme a organização local do workspace.
-
-Exemplo do fluxo esperado:
+## Qualidade e evolução
 
 ```bash
-docker-compose up --build
+# Backend (na raiz)
+mvn clean test
+
+# Frontend
+cd frontend-territorios
+npm ci
+npm run lint
+npm run build
 ```
 
-> Verifique os caminhos dos serviços e do build antes de usar o Docker, principalmente se o backend e o frontend estiverem em diretórios com nomes diferentes dos referenciados no compose.
+O GitHub Actions automatiza verificações de build. A ampliação da cobertura de testes automatizados e a adoção de migrações versionadas de banco de dados são oportunidades de evolução.
 
-## Observações de desenvolvimento
+## Versionamento
 
-- O backend utiliza JPA com atualização automática do schema (`ddl-auto=update`).
-- O frontend faz chamadas para o backend em `http://localhost:8080` via Axios.
-- A aplicação foi pensada para um fluxo operacional simples de gestão territorial.
+| Versão | Destaques |
+| --- | --- |
+| [v1.1.0](https://github.com/Davidwillcarv/Controle_Territorios_/releases/tag/v1.1.0) | Dashboard modernizado, notificações e correção das regras de datas |
+| [v1.0.0](https://github.com/Davidwillcarv/Controle_Territorios_/releases/tag/v1.0.0) | Autenticação, segurança, infraestrutura e integração contínua |
 
-## Próximos passos sugeridos
+## Autor
 
-- adicionar autenticação de usuários;
-- incluir filtros mais avançados e paginação;
-- criar testes automatizados para backend e frontend;
-- separar melhor configuração por ambiente (`dev`, `test`, `prod`);
-- ajustar o Docker para refletir a estrutura real do repositório.
+**David Willian** — [GitHub](https://github.com/Davidwillcarv)
+
+Projeto full stack desenvolvido para resolver uma necessidade real de gestão operacional.
 
 ## Licença
 
-Este projeto não especifica uma licença no momento. Ajuste conforme a necessidade da sua organização ou cliente.
+O código está disponível para consulta pública. Não há licença de código aberto especificada neste README.
