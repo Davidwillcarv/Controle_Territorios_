@@ -64,6 +64,8 @@ function situacaoPrazo(registro: RegistroRetirada): string {
   if (entrega === 0) return "Entrega hoje";
   if (entrega <= 7) return `Entrega em ${entrega} dias`;
 
+  if (registro.dataRenovacao) return "";
+
   if (renovacao < 0) return "Renovação pendente";
   if (renovacao === 0) return "Renovação hoje";
   if (renovacao <= 7) return `Renovação em ${renovacao} dias`;
@@ -129,6 +131,8 @@ export default function App() {
   const [editNomeTerritorio, setEditNomeTerritorio] = useState("");
   const [editUsuarioId, setEditUsuarioId] = useState("");
   const [editTerritorioId, setEditTerritorioId] = useState("");
+  const [editDataRetirada, setEditDataRetirada] = useState("");
+  const [editDataRenovacao, setEditDataRenovacao] = useState("");
 
   // Carregamento de dados
 
@@ -412,6 +416,8 @@ export default function App() {
     setRegistroEditando(registro);
     setEditUsuarioId(String(registro.usuario.id));
     setEditTerritorioId(String(registro.territorio.id));
+    setEditDataRetirada(registro.dataRetirada ?? "");
+    setEditDataRenovacao(registro.dataRenovacao ?? "");
   };
 
   const handleSalvarEditRegistro = async (e: SyntheticEvent) => {
@@ -434,9 +440,15 @@ export default function App() {
     }
 
     try {
-      await api.put(
-        `/retiradas/${registroEditando.id}?usuarioId=${editUsuarioId}&territorioId=${editTerritorioId}`,
-      );
+      await api.put(`/retiradas/${registroEditando.id}`, null, {
+        params: {
+          usuarioId: editUsuarioId,
+          territorioId: editTerritorioId,
+          dataRetirada: editDataRetirada,
+          dataRenovacao: editDataRenovacao || undefined,
+          limparRenovacao: !editDataRenovacao,
+        },
+      });
 
       setRegistroEditando(null);
 
@@ -784,7 +796,12 @@ export default function App() {
                                 r.dataDevolucao ? "ct-ok" : "ct-warning"
                               }`}
                             >
-                              {r.dataDevolucao ? "Devolvido" : "Em utilização"}
+                              {r.dataDevolucao
+                                ? "Devolvido"
+                                : situacaoPrazo(r) ||
+                                  (r.dataRenovacao
+                                    ? "Renovado"
+                                    : "Em utilização")}
                             </span>
                           </td>
                         </tr>
@@ -1041,7 +1058,9 @@ export default function App() {
                           </td>
 
                           <td className="p-4 whitespace-nowrap text-amber-300">
-                            {formatarData(r.previsaoRenovacao)}
+                            {formatarData(
+                              r.dataRenovacao ?? r.previsaoRenovacao,
+                            )}
                           </td>
 
                           <td className="p-4 whitespace-nowrap text-rose-300">
@@ -1060,7 +1079,10 @@ export default function App() {
                             >
                               {r.dataDevolucao
                                 ? "Devolvido"
-                                : situacaoPrazo(r) || "Em utilização"}
+                                : situacaoPrazo(r) ||
+                                  (r.dataRenovacao
+                                    ? "Renovado"
+                                    : "Em utilização")}
                             </span>
                           </td>
 
@@ -1570,7 +1592,7 @@ export default function App() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="tituloEditRegistro"
-            className="ct-panel w-full max-w-md space-y-5 shadow-2xl"
+            className="ct-panel w-full max-w-md space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto"
           >
             <div className="ct-section-head border-b border-slate-700 pb-4">
               <h2 id="tituloEditRegistro">
@@ -1632,6 +1654,42 @@ export default function App() {
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="editDataRetirada"
+                  className="block text-sm text-slate-400 mb-2"
+                >
+                  Data de retirada
+                </label>
+                <input
+                  id="editDataRetirada"
+                  type="date"
+                  className={campo}
+                  value={editDataRetirada}
+                  onChange={(e) => setEditDataRetirada(e.target.value)}
+                  required
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="editDataRenovacao"
+                  className="block text-sm text-slate-400 mb-2"
+                >
+                  Data efetiva de renovação
+                </label>
+                <input
+                  id="editDataRenovacao"
+                  type="date"
+                  className={campo}
+                  value={editDataRenovacao}
+                  min={editDataRetirada || undefined}
+                  onChange={(e) => setEditDataRenovacao(e.target.value)}
+                />
+                <p className="text-xs text-slate-400 mt-2">
+                  Deixe em branco caso ainda não tenha sido renovado.
+                </p>
               </div>
 
               <div className="flex justify-end gap-3 pt-3">

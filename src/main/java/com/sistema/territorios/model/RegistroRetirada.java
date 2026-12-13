@@ -2,7 +2,6 @@ package com.sistema.territorios.model;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 
 @Entity
 @Table(name = "registros_retirada")
@@ -22,6 +21,7 @@ public class RegistroRetirada {
 
     private LocalDate dataRetirada;
     private LocalDate previsaoRenovacao;
+    private LocalDate dataRenovacao;
     private LocalDate entregaObrigatoria;
     private LocalDate dataDevolucao;
 
@@ -31,7 +31,11 @@ public class RegistroRetirada {
     public RegistroRetirada() {
     }
 
-    public RegistroRetirada(Usuario usuario, Territorio territorio, LocalDate dataRetirada) {
+    public RegistroRetirada(
+            Usuario usuario,
+            Territorio territorio,
+            LocalDate dataRetirada) {
+
         this.usuario = usuario;
         this.territorio = territorio;
         this.dataRetirada = dataRetirada;
@@ -39,21 +43,40 @@ public class RegistroRetirada {
         this.entregaObrigatoria = dataRetirada.plusMonths(8);
     }
 
+    // SITUAÇÃO DO TERRITÓRIO
+
     public String getAlertaStatus() {
+
         if (dataDevolucao != null) {
             return "ENTREGUE";
         }
+
         if (dataRetirada == null) {
             return "DATA DE RETIRADA NÃO DEFINIDA";
         }
-        long mesesEmPosse = ChronoUnit.MONTHS.between(dataRetirada, LocalDate.now());
-        if (mesesEmPosse >= 8) {
+
+        LocalDate hoje = LocalDate.now();
+
+        if (entregaObrigatoria != null
+                && !hoje.isBefore(entregaObrigatoria)) {
+
             return "ENTREGA IMEDIATA (>= 8 meses)";
-        } else if (mesesEmPosse >= 4) {
+        }
+
+        if (dataRenovacao != null) {
+            return "RENOVADO";
+        }
+
+        if (previsaoRenovacao != null
+                && !hoje.isBefore(previsaoRenovacao)) {
+
             return "OPCIONAL: RENOVAR OU ENTREGAR (>= 4 meses)";
         }
+
         return "DENTRO DO PRAZO";
     }
+
+    // GETTERS E SETTERS
 
     public Long getId() {
         return id;
@@ -93,6 +116,14 @@ public class RegistroRetirada {
 
     public void setPrevisaoRenovacao(LocalDate previsaoRenovacao) {
         this.previsaoRenovacao = previsaoRenovacao;
+    }
+
+    public LocalDate getDataRenovacao() {
+        return dataRenovacao;
+    }
+
+    public void setDataRenovacao(LocalDate dataRenovacao) {
+        this.dataRenovacao = dataRenovacao;
     }
 
     public LocalDate getEntregaObrigatoria() {
