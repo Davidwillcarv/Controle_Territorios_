@@ -1,16 +1,18 @@
-import { useState } from 'react';
-import type { SyntheticEvent } from 'react';
-import axios from 'axios';
-import { autenticar } from './services/api';
+
+import { useState } from "react";
+import type { SyntheticEvent } from "react";
+import axios from "axios";
+import { MapPin, ShieldCheck } from "lucide-react";
+import { autenticar } from "./services/api";
 
 interface LoginProps {
   onLoginSucesso: () => void;
 }
 
 export function Login({ onLoginSucesso }: LoginProps) {
-  const [usuario, setUsuario] = useState('');
-  const [senha, setSenha] = useState('');
-  const [erro, setErro] = useState('');
+  const [usuario, setUsuario] = useState("");
+  const [senha, setSenha] = useState("");
+  const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
 
   const handleEntrar = async (e: SyntheticEvent) => {
@@ -18,39 +20,45 @@ export function Login({ onLoginSucesso }: LoginProps) {
 
     if (carregando) return;
 
-    setErro('');
+    setErro("");
     setCarregando(true);
 
     try {
       await autenticar(usuario.trim(), senha);
 
-      setSenha('');
+      setSenha("");
       onLoginSucesso();
-
     } catch (error) {
       if (
         axios.isAxiosError(error) &&
         error.response?.status === 401
       ) {
-        setErro('Usuário ou senha incorretos.');
+        setErro("Usuário ou senha incorretos.");
       } else {
         setErro(
-          'Não foi possível acessar o sistema. Tente novamente.'
+          "Não foi possível acessar o sistema. Tente novamente."
         );
       }
-
     } finally {
       setCarregando(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 flex items-center justify-center p-4">
+    <div className="ct-login">
       <form
         onSubmit={handleEntrar}
-        className="bg-slate-800 p-6 rounded-lg border border-slate-700 space-y-4 w-full max-w-sm"
+        className="ct-login-card space-y-5"
       >
-        <h1 className="text-2xl font-bold text-indigo-400 text-center">
+        <div className="ct-login-logo">
+          <MapPin size={30} />
+        </div>
+
+        <p className="ct-eyebrow text-center">
+          PAINEL DE GESTÃO
+        </p>
+
+        <h1 className="text-2xl font-bold text-slate-100 text-center">
           Controle de Territórios
         </h1>
 
@@ -112,8 +120,12 @@ export function Login({ onLoginSucesso }: LoginProps) {
           disabled={carregando}
           className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2 rounded transition disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {carregando ? 'Autenticando...' : 'Entrar'}
+          {carregando ? "Autenticando..." : "Entrar"}
         </button>
+
+        <p className="ct-login-footer">
+          <ShieldCheck size={16} /> Acesso restrito
+        </p>
       </form>
     </div>
   );
