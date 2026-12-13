@@ -1,1 +1,857 @@
 @import "tailwindcss";
+
+/* ========================================
+   1. CONFIGURAÇÕES GLOBAIS
+======================================== */
+
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  color-scheme: dark;
+
+  --background: #0c111b;
+  --sidebar: #101725;
+  --surface: #151e2d;
+  --input: #0f1725;
+  --border: #283548;
+
+  --text: #e8edf7;
+  --muted: #94a3b8;
+
+  --primary: #6366f1;
+  --primary-light: #a5b4fc;
+
+  --sidebar-width: 230px;
+
+  background: var(--background);
+  color: var(--text);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-width: 320px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+#root {
+  max-width: none;
+  text-align: left;
+}
+
+button {
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--primary-light);
+  outline-offset: 3px;
+}
+
+/* ========================================
+   2. ESTRUTURA PRINCIPAL
+======================================== */
+
+.ct-shell {
+  display: grid;
+  grid-template-columns:
+    var(--sidebar-width)
+    minmax(0, 1fr);
+
+  align-items: start;
+  width: 100%;
+  min-height: 100dvh;
+
+  background: var(--background);
+}
+
+.ct-shell > .ct-sidebar {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.ct-shell > .ct-main {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+/* ========================================
+   3. MENU LATERAL
+======================================== */
+
+.ct-sidebar {
+  position: sticky;
+  top: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  height: 100dvh;
+  padding: 30px 18px;
+
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+
+  overflow-y: auto;
+}
+
+.ct-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  margin-bottom: 48px;
+}
+
+.ct-brand strong {
+  display: block;
+
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.ct-brand small,
+.ct-sidebar-bottom small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.ct-logo,
+.ct-login-logo {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 44px;
+  height: 44px;
+
+  border-radius: 12px;
+  background: #4f46e5;
+  color: white;
+}
+
+.ct-nav-label,
+.ct-eyebrow {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+
+  margin-bottom: 12px;
+}
+
+.ct-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ct-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 14px;
+
+  border: 1px solid transparent;
+  border-radius: 9px;
+
+  color: #a7b3c8;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.ct-nav svg {
+  flex-shrink: 0;
+}
+
+.ct-nav:hover {
+  background: #1c2638;
+  color: white;
+}
+
+.ct-nav.ct-active {
+  background: #242b48;
+  border-color: #353d62;
+  color: #c7d2fe;
+}
+
+.ct-sidebar-bottom {
+  margin-top: auto;
+  padding-top: 20px;
+
+  border-top: 1px solid var(--border);
+}
+
+.ct-sidebar-bottom small {
+  display: block;
+  margin-top: 16px;
+  padding-left: 12px;
+}
+
+/* ========================================
+   4. CONTEÚDO PRINCIPAL
+======================================== */
+
+.ct-main {
+  width: 100%;
+  min-width: 0;
+  max-width: 1800px;
+
+  margin: 0 auto;
+  padding: 36px;
+
+  align-self: start;
+}
+
+.ct-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+
+  margin-bottom: 36px;
+}
+
+.ct-header > div {
+  min-width: 0;
+}
+
+.ct-header h1 {
+  margin-bottom: 6px;
+
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+
+.ct-header p:not(.ct-eyebrow) {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.ct-header button {
+  flex-shrink: 0;
+}
+
+/* Espaçamento entre as seções */
+
+.ct-main > div.space-y-6 {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.ct-main > div.space-y-6 > * {
+  margin-block: 0;
+}
+
+/* ========================================
+   5. BOTÕES
+======================================== */
+
+.ct-secondary,
+.ct-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 40px;
+  padding: 10px 15px;
+
+  border: 1px solid #334155;
+  border-radius: 9px;
+
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ct-secondary {
+  background: #182232;
+  color: #e2e8f0;
+}
+
+.ct-secondary:hover {
+  background: #29364b;
+  border-color: #475569;
+}
+
+.ct-danger {
+  background: #be123c;
+  border-color: #be123c;
+  color: white;
+}
+
+.ct-danger:hover {
+  background: #9f1239;
+}
+
+.ct-shell button:not(.ct-nav) {
+  border-radius: 8px;
+}
+
+/* ========================================
+   6. INDICADORES DO DASHBOARD
+======================================== */
+
+.ct-metrics {
+  display: grid;
+
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+
+  gap: 20px;
+}
+
+.ct-metric,
+.ct-panel,
+.ct-surface {
+  min-width: 0;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.ct-metric {
+  padding: 24px;
+}
+
+.ct-metric p {
+  margin-top: 18px;
+  margin-bottom: 4px;
+
+  color: #a7b3c8;
+  font-size: 13px;
+}
+
+.ct-metric strong {
+  display: block;
+
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.05em;
+}
+
+.ct-metric-icon {
+  display: grid;
+  place-items: center;
+
+  width: 44px;
+  height: 44px;
+
+  border-radius: 11px;
+}
+
+.ct-metric-icon.indigo {
+  color: #a5b4fc;
+  background: #29294b;
+}
+
+.ct-metric-icon.green {
+  color: #6ee7b7;
+  background: #143b35;
+}
+
+.ct-metric-icon.amber {
+  color: #fcd34d;
+  background: #40321e;
+}
+
+.ct-metric-icon.blue {
+  color: #93c5fd;
+  background: #203653;
+}
+
+/* ========================================
+   7. PAINÉIS E SEÇÕES
+======================================== */
+
+.ct-panel {
+  padding: 28px;
+}
+
+.ct-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.ct-panel > .ct-section-head {
+  margin-bottom: 24px;
+}
+
+.ct-section-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.ct-section-head h2 svg {
+  flex-shrink: 0;
+}
+
+.ct-empty {
+  padding: 24px 0 12px;
+
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ========================================
+   8. PRAZOS E STATUS
+======================================== */
+
+.ct-deadline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  padding: 18px 0;
+
+  border-top: 1px solid var(--border);
+}
+
+.ct-deadline strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ct-deadline small {
+  display: block;
+
+  margin-top: 4px;
+
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ct-pill {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 5px 10px;
+
+  border-radius: 20px;
+
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ct-warning {
+  background: #40321e;
+  color: #fcd34d;
+}
+
+.ct-ok {
+  background: #143b35;
+  color: #6ee7b7;
+}
+
+/* ========================================
+   9. FORMULÁRIOS
+======================================== */
+
+.ct-shell input,
+.ct-shell select,
+.ct-login input {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+
+  padding: 12px 14px;
+
+  background: var(--input);
+  color: var(--text);
+
+  border: 1px solid #354258;
+  border-radius: 9px;
+
+  font-size: 14px;
+
+  transition: border-color 180ms ease;
+}
+
+.ct-shell input:hover,
+.ct-shell select:hover,
+.ct-login input:hover {
+  border-color: #52617a;
+}
+
+.ct-shell input:focus,
+.ct-shell select:focus,
+.ct-login input:focus {
+  border-color: var(--primary);
+}
+
+.ct-shell input::placeholder,
+.ct-login input::placeholder {
+  color: #64748b;
+}
+
+.ct-shell label,
+.ct-login label {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ct-main form {
+  min-width: 0;
+  gap: 20px;
+}
+
+.ct-main form > div {
+  min-width: 0;
+}
+
+.ct-main form > button {
+  min-height: 44px;
+}
+
+.ct-main form > .grid {
+  gap: 20px;
+}
+
+/* ========================================
+   10. TABELAS
+======================================== */
+
+.ct-shell .overflow-x-auto {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.ct-shell table {
+  width: 100%;
+
+  border-collapse: collapse;
+
+  font-size: 13px;
+  text-align: left;
+}
+
+.ct-shell th {
+  padding: 15px 18px;
+
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.ct-shell td {
+  padding: 16px 18px;
+
+  vertical-align: middle;
+}
+
+.ct-shell tbody tr {
+  transition: background 150ms ease;
+}
+
+.ct-shell tbody tr:hover {
+  background: #1c283b;
+}
+
+.ct-surface table {
+  min-width: 1050px;
+}
+
+.ct-surface > .ct-section-head {
+  padding: 24px 28px;
+}
+
+/* ========================================
+   11. BARRAS DE ROLAGEM
+======================================== */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #354258 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #354258;
+  border-radius: 8px;
+}
+
+/* ========================================
+   12. TELA DE LOGIN
+======================================== */
+
+.ct-login {
+  display: grid;
+  place-items: center;
+
+  min-height: 100dvh;
+  padding: 24px;
+
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    #24254a 0%,
+    var(--background) 58%
+  );
+}
+
+.ct-login-card {
+  width: 100%;
+  max-width: 420px;
+
+  padding: 36px;
+
+  background: var(--surface);
+  border: 1px solid #334155;
+  border-radius: 20px;
+
+  box-shadow: 0 24px 80px #0005;
+}
+
+.ct-login-logo {
+  width: 60px;
+  height: 60px;
+  margin: auto;
+}
+
+.ct-login-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ct-login button {
+  min-height: 46px;
+  padding: 12px;
+
+  border-radius: 9px;
+}
+
+/* ========================================
+   13. RESPONSIVIDADE — DESKTOP MENOR
+======================================== */
+
+@media (max-width: 1200px) {
+  :root {
+    --sidebar-width: 210px;
+  }
+
+  .ct-main {
+    padding: 26px;
+  }
+
+  .ct-panel {
+    padding: 24px;
+  }
+
+  .ct-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ========================================
+   14. RESPONSIVIDADE — TABLET E MOBILE
+======================================== */
+
+@media (max-width: 900px) {
+  .ct-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ct-shell > .ct-sidebar {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .ct-shell > .ct-main {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .ct-sidebar {
+    position: static;
+
+    height: auto;
+    padding: 18px 22px;
+
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ct-brand {
+    margin-bottom: 20px;
+  }
+
+  .ct-sidebar nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ct-nav {
+    width: auto;
+    min-height: 40px;
+
+    padding: 9px 12px;
+
+    font-size: 12px;
+  }
+
+  .ct-nav-label {
+    display: none;
+  }
+
+  .ct-sidebar-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    margin-top: 16px;
+    padding-top: 12px;
+  }
+
+  .ct-sidebar-bottom small {
+    margin: 0;
+    padding: 0;
+  }
+
+  .ct-main {
+    padding: 24px;
+  }
+
+  .ct-header {
+    margin-bottom: 28px;
+  }
+}
+
+/* ========================================
+   15. RESPONSIVIDADE — CELULAR
+======================================== */
+
+@media (max-width: 480px) {
+  .ct-sidebar {
+    padding: 16px;
+  }
+
+  .ct-sidebar nav {
+    gap: 4px;
+  }
+
+  .ct-nav {
+    gap: 6px;
+    padding: 9px;
+    font-size: 11px;
+  }
+
+  .ct-nav svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ct-sidebar-bottom small {
+    display: none;
+  }
+
+  .ct-main {
+    padding: 16px;
+  }
+
+  .ct-header {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .ct-header h1 {
+    font-size: 28px;
+  }
+
+  .ct-metrics {
+    gap: 12px;
+  }
+
+  .ct-metric {
+    padding: 16px;
+  }
+
+  .ct-metric strong {
+    font-size: 28px;
+  }
+
+  .ct-metric p {
+    font-size: 12px;
+  }
+
+  .ct-panel {
+    padding: 18px;
+  }
+
+  .ct-main > div.space-y-6 {
+    gap: 20px;
+  }
+
+  .ct-section-head h2 {
+    font-size: 15px;
+  }
+
+  .ct-login-card {
+    padding: 24px;
+  }
+}
