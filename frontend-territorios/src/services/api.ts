@@ -81,6 +81,7 @@ export interface RegistroRetirada {
   territorio: Territorio;
   dataRetirada: string;
   previsaoRenovacao: string;
+  dataRenovacao?: string | null;
   entregaObrigatoria: string;
   dataDevolucao?: string;
   alertaStatus?: string;
