@@ -1,8 +1,8 @@
 <div align="center">
 
-# Controle de Territórios
+# Controle de Territórios | Gestão Operacional
 
-**Gestão de territórios, retiradas e prazos em uma aplicação full stack.**
+**Plataforma full stack para gestão de áreas operacionais, alocação de recursos e controle de prazos.**
 
 [![Release](https://img.shields.io/github/v/release/Davidwillcarv/Controle_Territorios_?label=release)](https://github.com/Davidwillcarv/Controle_Territorios_/releases)
 ![Java](https://img.shields.io/badge/Java-17-ED8B00)
@@ -17,29 +17,37 @@
 
 ## Visão geral
 
-O Controle de Territórios centraliza a gestão de publicadores, territórios e registros de retirada. Substitui controles manuais por um fluxo digital que permite acompanhar a ocupação dos territórios, identificar prazos próximos e manter o histórico de devoluções.
+O Controle de Territórios é uma solução de gestão operacional voltada à organização de áreas, distribuição de responsabilidades e acompanhamento de prazos. Seu modelo pode ser aplicado a equipes de campo, operações regionais e processos internos que exigem alocação exclusiva de áreas e rastreabilidade das atribuições.
 
 A aplicação possui interface responsiva em tema escuro, dashboard com indicadores e acesso administrativo autenticado.
 
 > A aplicação em produção exige autenticação. O código é público, mas os dados operacionais e as credenciais não são disponibilizados para demonstração.
+
+## Cenários de aplicação
+
+- Distribuição de áreas de atendimento entre equipes de campo.
+- Controle de disponibilidade de regiões operacionais.
+- Acompanhamento de atribuições temporárias e seus vencimentos.
+
+Esses cenários ilustram possibilidades de aplicação do modelo, não clientes ou integrações comerciais existentes.
 
 ## Funcionalidades
 
 | Módulo | Recursos |
 | --- | --- |
 | Dashboard | Indicadores de ocupação, registros recentes e alertas de prazo |
-| Publicadores | Cadastro, consulta, edição e exclusão |
-| Territórios | Cadastro, identificação e controle de disponibilidade |
-| Retiradas | Registro, filtros, renovação, devolução e correção de datas |
+| Colaboradores | Cadastro, consulta, edição e exclusão |
+| Áreas operacionais | Cadastro, identificação e controle de disponibilidade |
+| Atribuições | Registro, filtros, renovação, liberação e correção de datas |
 | Experiência de uso | Layout responsivo, datas DD/MM/AAAA e notificações de operações |
 
 ### Regras de negócio
 
-- Um território ocupado não pode ser atribuído simultaneamente a outro publicador.
-- A previsão de renovação corresponde a quatro meses após a retirada original.
-- A entrega obrigatória corresponde a oito meses após a retirada original.
+- Uma área em utilização não pode ser atribuída simultaneamente a outro colaborador.
+- A previsão de renovação corresponde a quatro meses após a atribuição original.
+- A entrega obrigatória corresponde a oito meses após a atribuição original.
 - A renovação registra sua data efetiva sem reiniciar os prazos originais.
-- A correção da data original recalcula os prazos; a devolução libera o território.
+- A correção da data original recalcula os prazos; a liberação torna a área novamente disponível.
 
 ## Arquitetura
 
@@ -115,21 +123,23 @@ Nunca utilize credenciais de produção no ambiente de desenvolvimento ou em com
 
 ## API REST
 
+Os nomes técnicos das rotas são mantidos conforme a implementação atual; na documentação funcional, representam colaboradores, áreas e atribuições.
+
 Principais rotas do backend (o frontend utiliza o proxy de API):
 
 | Método | Rota | Finalidade |
 | --- | --- | --- |
-| GET / POST | /usuarios | Consultar / cadastrar publicadores |
-| PUT / DELETE | /usuarios/{id} | Editar / excluir publicador |
+| GET / POST | /usuarios | Consultar / cadastrar colaboradores |
+| PUT / DELETE | /usuarios/{id} | Editar / excluir colaborador |
 | GET / POST | /territorios | Consultar / cadastrar territórios |
 | PUT / DELETE | /territorios/{id} | Editar / excluir território |
-| POST | /retiradas | Registrar retirada |
+| POST | /retiradas | Registrar atribuição |
 | GET | /retiradas/busca | Consultar registros com filtros |
 | PUT | /retiradas/{id} | Corrigir registro |
 | PUT | /retiradas/{id}/renovar | Registrar renovação |
-| PUT | /retiradas/{id}/devolver | Registrar devolução |
+| PUT | /retiradas/{id}/devolver | Registrar liberação |
 
-A criação de retirada recebe `usuarioId`, `territorioId` e, opcionalmente, `dataRetirada`. A edição também aceita `dataRetirada`, `dataRenovacao` e `limparRenovacao`. As datas enviadas à API utilizam o formato ISO `AAAA-MM-DD`.
+A criação de uma atribuição recebe `usuarioId`, `territorioId` e, opcionalmente, `dataRetirada`. A edição também aceita `dataRetirada`, `dataRenovacao` e `limparRenovacao`. As datas enviadas à API utilizam o formato ISO `AAAA-MM-DD`.
 
 As operações protegidas exigem autenticação e, quando aplicável, token CSRF.
 
@@ -176,7 +186,7 @@ O GitHub Actions automatiza verificações de build. A ampliação da cobertura 
 
 **David Willian** — [GitHub](https://github.com/Davidwillcarv)
 
-Projeto full stack desenvolvido para resolver uma necessidade real de gestão operacional.
+Projeto full stack com foco em gestão operacional, integridade de dados, segurança e automação de processos.
 
 ## Licença
 
